@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Dmitry <dmitry.udoven4ik@yandex.ru>
+From: Cenk Begün <beguncenk@hotmail.com>
 Date: Mon, 31 Aug 2026 12:00:00 +0300
 Subject: [PATCH 2/2] ASoC: amd: acp3x-es83xx: Add speaker pop fix
 
@@ -7,7 +7,10 @@ The speaker amplifier is gated by a GPIO that the stock driver switched
 at the wrong moments relative to the codec, causing audible pops at boot,
 login, suspend, shutdown and after playback stopped.
 
-Signed-off-by: Dmitry <dmitry.udoven4ik@yandex.ru>
+Co-developed-by: Dmitry Udovenchik <dmitry.udoven4ik@yandex.ru>
+Signed-off-by: Cenk Begün <beguncenk@hotmail.com>
+Signed-off-by: Dmitry Udovenchik <dmitry.udoven4ik@yandex.ru>
+Tested-by: Dmitry Udovenchik <dmitry.udoven4ik@yandex.ru>
 ---
 --- a/sound/soc/amd/acp/acp3x-es83xx/acp3x-es83xx.c
 +++ b/sound/soc/amd/acp/acp3x-es83xx/acp3x-es83xx.c
