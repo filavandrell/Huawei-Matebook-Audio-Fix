@@ -80,6 +80,9 @@ Remove a snapshot only together with a changelog entry that says so.
   command line too, so the first pass took the wrong branch and every DKMS build failed
   (closed, at least). It now uses `KBUILD_EXTMOD`. Tested with the exact DKMS command:
   `make -j12 KERNELRELEASE=<kver> KDIR=/lib/modules/<kver>/build`.
+- `install.sh` / `uninstall.sh` parsed `dkms status` expecting `pkg/ver, kernel, ...`. An
+  added-but-unbuilt version prints `pkg/ver: added`, so it was not removed, and the
+  following `dkms add` failed. The pattern now accepts both `,` and `:`.
 
 ### Snapshots in this release
 | dir | upstream base | headers vs base | delta check | build (W=1) | modinfo vs in-tree | hardware |

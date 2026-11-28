@@ -65,7 +65,7 @@ VERSION="$(sed -n 's/^PACKAGE_VERSION="\(.*\)"/\1/p' "$SCRIPT_DIR/dkms/dkms.conf
 
 # Remove every previously added version (this also restores the original
 # in-tree modules that DKMS moved aside).
-for old in $(dkms status "$PACKAGE" 2>/dev/null | sed -n "s|^$PACKAGE/\([^,]*\),.*|\1|p" | sort -u); do
+for old in $(dkms status "$PACKAGE" 2>/dev/null | sed -n "s|^$PACKAGE/\([^,:]*\)[,:].*|\1|p" | sort -u); do
     info "Removing previous DKMS version $old..."
     dkms remove "$PACKAGE/$old" --all
 done

@@ -8,7 +8,7 @@ PACKAGE="huawei-matebook-audio-fix"
 [ "$EUID" -ne 0 ] && { echo "Run as root: sudo ./uninstall.sh" >&2; exit 1; }
 
 # Remove every version DKMS knows about; this restores the in-tree modules.
-versions="$(dkms status "$PACKAGE" 2>/dev/null | sed -n "s|^$PACKAGE/\([^,]*\),.*|\1|p" | sort -u)"
+versions="$(dkms status "$PACKAGE" 2>/dev/null | sed -n "s|^$PACKAGE/\([^,:]*\)[,:].*|\1|p" | sort -u)"
 if [ -n "$versions" ]; then
     for v in $versions; do
         echo "Removing DKMS module $PACKAGE/$v..."
