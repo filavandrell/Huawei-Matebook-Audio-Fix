@@ -4,7 +4,6 @@
 set -euo pipefail
 
 PACKAGE="huawei-matebook-audio-fix"
-VERSION="1.0"
 MODULE="snd-acp-legacy-mach"
 
 if [ -t 1 ]; then
@@ -61,20 +60,32 @@ fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 [ -f "$SCRIPT_DIR/dkms/dkms.conf" ] || { error "dkms/ folder not found."; exit 1; }
+VERSION="$(sed -n 's/^PACKAGE_VERSION="\(.*\)"/\1/p' "$SCRIPT_DIR/dkms/dkms.conf")"
+[ -n "$VERSION" ] || { error "PACKAGE_VERSION missing in dkms.conf."; exit 1; }
 
-if dkms status "$PACKAGE/$VERSION" 2>/dev/null | grep -q "$PACKAGE/$VERSION"; then
-    info "Removing previous DKMS state..."
-    dkms remove "$PACKAGE/$VERSION" --all >/dev/null || true
-fi
+# Remove every previously added version (this also restores the original
+# in-tree modules that DKMS moved aside).
+for old in $(dkms status "$PACKAGE" 2>/dev/null | sed -n "s|^$PACKAGE/\([^,]*\),.*|\1|p" | sort -u); do
+    info "Removing previous DKMS version $old..."
+    dkms remove "$PACKAGE/$old" --all
+done
 
-info "Adding DKMS module..."
+info "Adding DKMS module $PACKAGE/$VERSION..."
 dkms add "$SCRIPT_DIR/dkms"
 
-info "Building module..."
-dkms build "$PACKAGE/$VERSION"
-
-info "Installing module..."
-dkms install "$PACKAGE/$VERSION"
+# Build for every installed kernel that has headers. Kernel series without a
+# source snapshot are skipped by BUILD_EXCLUSIVE_KERNEL (fail closed).
+for kdir in /lib/modules/*/build; do
+    [ -d "$kdir" ] || continue
+    kver="$(basename "$(dirname "$kdir")")"
+    rc=0
+    dkms install "$PACKAGE/$VERSION" -k "$kver" || rc=$?
+    case "$rc" in
+        0)  info "Installed for $kver" ;;
+        77) warn "Skipped $kver: no source snapshot for this kernel series (stock driver stays)." ;;
+        *)  error "DKMS failed for $kver (exit $rc)"; exit 1 ;;
+    esac
+done
 depmod -a
 
 info "Trying to activate without reboot..."
