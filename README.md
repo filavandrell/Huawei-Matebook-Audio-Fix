@@ -167,8 +167,8 @@ The delays can be tuned at runtime through
 (defaults 50 and 20). To make a change permanent, put
 `options snd_acp_legacy_mach spk_on_delay_ms=150` in a file under /etc/modprobe.d/.
 
-Tested on BOM-WXX9 (Fedora 44, kernels 7.2.7–7.2.11, source `src-7.2`). The `src-7.3`
-snapshot builds cleanly but has not been hardware-tested yet. Other models are unverified.
+Tested on BOM-WXX9 (Fedora 44): `src-7.2` on kernels 7.2.7–7.2.11, `src-7.3` on 7.3.6
+(the headphone jack is not yet re-tested on 7.3). Other models are unverified.
 
 ## Upstream Status
 

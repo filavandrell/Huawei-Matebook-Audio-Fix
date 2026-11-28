@@ -88,7 +88,7 @@ Remove a snapshot only together with a changelog entry that says so.
 | dir | upstream base | headers vs base | delta check | build (W=1) | modinfo vs in-tree | hardware |
 |---|---|---|---|---|---|---|
 | `src-7.2` | v7.2.11 (kernel.org, sha256 OK) | identical | equals 1.0 source byte-for-byte | 7.2.11-200.fc44: no warnings | identical | **tested** (1.0, kernels 7.2.7–7.2.11) |
-| `src-7.3` | v7.3.6 (kernel.org, sha256 OK) | identical | content identical to the 7.2 delta | 7.3.6-200.fc44: no warnings | identical | not yet |
+| `src-7.3` | v7.3.6 (kernel.org, sha256 OK) | identical | content identical to the 7.2 delta | 7.3.6-200.fc44: no warnings | identical | **tested** 2026-11-28 on 7.3.6 (speaker pops: stop/idle, suspend/resume, boot/login/unlock, shutdown; mic OK). Jack not tested (no device); quirk active per dmesg |
 
 `src-7.3` also contains two upstream changes that were new since 7.2.11, which 1.0 did not have. Both are kept as upstream wrote them:
 - The codec device is taken with `acpi_bus_get_primary_device()`, and its reference is dropped by a
