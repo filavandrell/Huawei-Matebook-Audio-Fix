@@ -57,8 +57,7 @@ sudo reboot
 
 ```bash
 sudo dkms add ./dkms
-sudo dkms build huawei-matebook-audio-fix/1.0
-sudo dkms install huawei-matebook-audio-fix/1.0
+sudo dkms install huawei-matebook-audio-fix/1.1
 sudo reboot
 ```
 
@@ -95,9 +94,22 @@ sudo modprobe snd-acp-legacy-mach
 If modprobe fails, force a rebuild for the current kernel:
 
 ```bash
-sudo dkms build huawei-matebook-audio-fix/1.0 -k $(uname -r) --force
-sudo dkms install huawei-matebook-audio-fix/1.0 -k $(uname -r) --force
+sudo dkms build huawei-matebook-audio-fix/1.1 -k $(uname -r) --force
+sudo dkms install huawei-matebook-audio-fix/1.1 -k $(uname -r) --force
 ```
+
+If DKMS says the module was skipped (`BUILD_EXCLUSIVE`), your kernel series has
+no source snapshot yet. That is deliberate, see "Supported kernels" below.
+
+### Without DKMS
+
+```bash
+sudo scripts/build-local.sh --dry-run   # show what would happen
+sudo scripts/build-local.sh             # build + install into updates/
+sudo scripts/uninstall-local.sh         # undo
+```
+
+Re-run it after every kernel update. Do not use it together with DKMS.
 
 ### No sound or crosstalk between channels
 
@@ -118,15 +130,25 @@ sudo mokutil --import /var/lib/dkms/mok.pub
 ## How It Works
 
 - patch/ contains a minimal upstream-style patch: it adds the ES83XX_HP_LOW flag and sets the headphone enable GPIO active_low for BOM-WXX9.
-- dkms/ contains the patched driver sources plus the module wrapper (acp-legacy-mach.c) required to build it out-of-tree as snd-acp-legacy-mach.
-- DKMS installs the module with higher priority than the in-tree one and rebuilds it automatically on kernel upgrades.
+- dkms/src-<series>/ contain the patched driver sources plus the module wrapper (acp-legacy-mach.c) required to build it out-of-tree as snd-acp-legacy-mach, one snapshot per kernel series.
+- DKMS installs the module with higher priority than the in-tree one and rebuilds it automatically on kernel upgrades within a supported series.
+
+## Supported kernels
+
+The module shares struct definitions with the in-tree `snd-acp-mach`, so it must
+be built from sources of the same kernel series. Supported series: **7.2, 7.3**.
+For any other series the build is refused, and the in-tree driver is used. With the in-tree driver,
+speakers work, but the pops return and the headphone jack is silent until a new snapshot is added.
+See [CHANGELOG.md](CHANGELOG.md) for what each snapshot is based on and how
+to port to a new series.
 
 ## Repository Layout
 
 - install.sh / uninstall.sh — one-command install & rollback
 - patch/ — upstream-style kernel patch
-- dkms/ — out-of-tree module sources + dkms.conf
-- scripts/ — helper tools (checkpatch.pl)
+- dkms/ — out-of-tree module sources (src-7.2, src-7.3) + dkms.conf
+- scripts/ — build-local.sh / uninstall-local.sh (no-DKMS install), checkpatch.pl
+- CHANGELOG.md — versions, snapshot provenance, porting procedure
 - .github/workflows/ — CI: checkpatch + kernel build matrix
 
 ## Speaker pop fix
@@ -145,7 +167,8 @@ The delays can be tuned at runtime through
 (defaults 50 and 20). To make a change permanent, put
 `options snd_acp_legacy_mach spk_on_delay_ms=150` in a file under /etc/modprobe.d/.
 
-Tested on BOM-WXX9 (Fedora 44, kernel 7.2.7). Other models are unverified.
+Tested on BOM-WXX9 (Fedora 44, kernels 7.2.7–7.2.11, source `src-7.2`). The `src-7.3`
+snapshot builds cleanly but has not been hardware-tested yet. Other models are unverified.
 
 ## Upstream Status
 
