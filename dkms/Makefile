@@ -7,12 +7,15 @@
 # for an unknown series the build fails and the in-tree driver stays in use.
 # Keep the series list in sync with BUILD_EXCLUSIVE_KERNEL in dkms.conf.
 
-ifneq ($(KERNELRELEASE),)
+# Detect the kbuild pass with KBUILD_EXTMOD (set only by kbuild, to the
+# absolute module dir). Not KERNELRELEASE: DKMS passes that on the command
+# line of the first pass too.
+ifneq ($(KBUILD_EXTMOD),)
 # --- second pass: invoked by kbuild, KERNELRELEASE is the target kernel ---
 KSERIES := $(word 1,$(subst ., ,$(KERNELRELEASE))).$(word 2,$(subst ., ,$(KERNELRELEASE)))
 SRC     := src-$(KSERIES)
 
-ifeq ($(wildcard $(M)/$(SRC)/acp-legacy-mach.c),)
+ifeq ($(wildcard $(KBUILD_EXTMOD)/$(SRC)/acp-legacy-mach.c),)
 $(error No source snapshot $(SRC)/ for kernel $(KERNELRELEASE). Refusing to build (see CHANGELOG.md, "Porting to a new kernel series"))
 endif
 

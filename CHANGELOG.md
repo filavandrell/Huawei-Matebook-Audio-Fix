@@ -75,6 +75,12 @@ Remove a snapshot only together with a changelog entry that says so.
 - `scripts/build-local.sh` / `scripts/uninstall-local.sh`: build and install without DKMS,
   into `/lib/modules/<kver>/updates/`, with the in-tree compression. Both support `--dry-run`.
 
+### Fixed (before the first install)
+- The Makefile detected the kbuild pass with `KERNELRELEASE`. DKMS sets that variable on its own
+  command line too, so the first pass took the wrong branch and every DKMS build failed
+  (closed, at least). It now uses `KBUILD_EXTMOD`. Tested with the exact DKMS command:
+  `make -j12 KERNELRELEASE=<kver> KDIR=/lib/modules/<kver>/build`.
+
 ### Snapshots in this release
 | dir | upstream base | headers vs base | delta check | build (W=1) | modinfo vs in-tree | hardware |
 |---|---|---|---|---|---|---|
